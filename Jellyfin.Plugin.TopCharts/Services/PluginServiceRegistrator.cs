@@ -2,6 +2,7 @@ using Jellyfin.Plugin.TopCharts.Services;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Plugins;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Jellyfin.Plugin.TopCharts;
 
@@ -17,5 +18,6 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddHttpClient<SeerrClient>();
         serviceCollection.AddSingleton<NetflixChartsService>();
         serviceCollection.AddSingleton<NetflixLibraryService>();
+        serviceCollection.AddSingleton<IHostedService, PluginPagesRegistrationService>();
     }
 }

@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Jellyfin.Plugin.TopCharts</RootNamespace>
     <AssemblyName>Jellyfin.Plugin.TopCharts</AssemblyName>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -20,5 +20,7 @@
   <ItemGroup>
     <None Remove="Configuration/configPage.html" />
     <EmbeddedResource Include="Configuration/configPage.html" />
+    <None Remove="Pages/netflix.html" />
+    <EmbeddedResource Include="Pages/netflix.html" />
   </ItemGroup>
 </Project>
