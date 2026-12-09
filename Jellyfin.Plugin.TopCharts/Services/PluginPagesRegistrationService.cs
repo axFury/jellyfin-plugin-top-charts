@@ -46,7 +46,7 @@ public sealed class PluginPagesRegistrationService(ILogger<PluginPagesRegistrati
             const string payload = """
                 {
                     "id": "jellyfin-top-charts-netflix",
-                    "url": "TopCharts/Pages/Netflix",
+                    "url": "/TopCharts/Pages/Netflix",
                     "displayText": "Netflix Top 10",
                     "icon": "leaderboard"
                 }
