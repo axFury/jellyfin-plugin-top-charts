@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PROJECT="Jellyfin.Plugin.TopCharts"
-VERSION="0.1.0"
+VERSION="0.2.0"
 GUID="a2b1d5e8-6f43-4c79-9e2a-1b7c8d4f6035"
 TARGET_ABI="12.0.0.0"
 
@@ -13,7 +13,7 @@ ZIP_NAME="$PROJECT-$VERSION.zip"
 rm -rf "$PACKAGE_DIR"
 mkdir -p "$PACKAGE_DIR"
 
-echo "=== Publication du plugin ==="
+echo "=== Publishing Jellyfin Top Charts ==="
 
 dotnet publish "$PROJECT/$PROJECT.csproj" \
     --configuration Release \
@@ -33,8 +33,8 @@ cat > "$PACKAGE_DIR/meta.json" <<META
   "autoUpdate": true,
   "owner": "axFury",
   "category": "General",
-  "overview": "Real-world streaming charts for Jellyfin.",
-  "description": "Discover streaming charts, including Netflix Top 10 by country."
+  "overview": "Netflix weekly country charts for Jellyfin.",
+  "description": "Adds an authenticated API and dashboard configuration for Netflix weekly country charts."
 }
 META
 
@@ -46,6 +46,6 @@ rm -f "$OUTPUT_DIR/$ZIP_NAME"
 )
 
 echo ""
-echo "Package créé : $OUTPUT_DIR/$ZIP_NAME"
-echo "=== Contenu ==="
+echo "Package created: $OUTPUT_DIR/$ZIP_NAME"
+echo "=== Package contents ==="
 unzip -l "$OUTPUT_DIR/$ZIP_NAME"
