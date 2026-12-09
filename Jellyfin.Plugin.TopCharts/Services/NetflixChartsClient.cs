@@ -9,6 +9,9 @@ namespace Jellyfin.Plugin.TopCharts.Services;
 /// </summary>
 public sealed class NetflixChartsClient(HttpClient httpClient)
 {
+    /// <summary>
+    /// URL du fichier officiel des classements Netflix.
+    /// </summary>
     public const string DataUrl = "https://www.netflix.com/tudum/top10/data/all-weeks-countries.tsv";
 
     /// <summary>
