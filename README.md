@@ -8,6 +8,14 @@ A Jellyfin 12 plugin for Netflix weekly country charts, library-aware playback l
 - First chart country: France (`FR`)
 - License: GPL-3.0-only
 
-See [the plugin documentation](Jellyfin.Plugin.TopCharts/README.md) for installation, Jellyfin Web and Wholphin integration, privacy details and build instructions.
+## Install from the plugin catalog
+
+After the first tagged release, add this third-party repository in Jellyfin:
+
+`https://raw.githubusercontent.com/axFury/jellyfin-plugin-top-charts/main/manifest.json`
+
+Then install **Jellyfin Top Charts** from the catalog. The manifest is updated automatically by the release workflow and contains release checksums.
+
+See [the plugin documentation](Jellyfin.Plugin.TopCharts/README.md) for Jellyfin Web and Wholphin integration, Seerr privacy details and build instructions.
 
 This project is not affiliated with Netflix, Tudum, Jellyfin, Wholphin or Seerr.
