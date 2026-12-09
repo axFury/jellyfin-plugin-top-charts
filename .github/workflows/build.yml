@@ -147,7 +147,7 @@ jobs:
               manifest.push(entry);
             }
 
-            const content = Buffer.from(JSON.stringify(manifest, null, 2) + '\\n').toString('base64');
+            const content = Buffer.from(JSON.stringify(manifest, null, 2)).toString('base64');
             await github.rest.repos.createOrUpdateFileContents({
               owner,
               repo,
