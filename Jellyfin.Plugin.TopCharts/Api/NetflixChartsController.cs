@@ -1,6 +1,10 @@
 using System.Security.Claims;
 using Jellyfin.Plugin.TopCharts.Models;
 using Jellyfin.Plugin.TopCharts.Services;
+using MediaBrowser.Controller.Dto;
+using MediaBrowser.Controller.Entities;
+using MediaBrowser.Model.Dto;
+using MediaBrowser.Model.Querying;
 using MediaBrowser.Controller.Library;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -18,7 +22,9 @@ public sealed class NetflixChartsController(
     NetflixChartsService chartsService,
     NetflixLibraryService libraryService,
     SeerrClient seerrClient,
-    IUserManager userManager) : ControllerBase
+    IUserManager userManager,
+    ILibraryManager libraryManager,
+    IDtoService dtoService) : ControllerBase
 {
     /// <summary>
     /// Gets the latest Netflix chart for the configured country, or an optional country override.
@@ -81,6 +87,59 @@ public sealed class NetflixChartsController(
             item => item.IsVisible(user),
             cancellationToken).ConfigureAwait(false);
         return Ok(response);
+    }
+
+    /// <summary>
+    /// Gets available Netflix movie titles as native Jellyfin DTOs for Wholphin CustomEndpoint rows.
+    /// </summary>
+    [HttpGet("Wholphin/Movies")]
+    [ProducesResponseType(typeof(QueryResult<BaseItemDto>), StatusCodes.Status200OK)]
+    public Task<ActionResult<QueryResult<BaseItemDto>>> GetWholphinMovies(CancellationToken cancellationToken)
+        => GetWholphinItemsAsync(true, cancellationToken);
+
+    /// <summary>
+    /// Gets available Netflix TV titles as native Jellyfin DTOs for Wholphin CustomEndpoint rows.
+    /// </summary>
+    [HttpGet("Wholphin/Series")]
+    [ProducesResponseType(typeof(QueryResult<BaseItemDto>), StatusCodes.Status200OK)]
+    public Task<ActionResult<QueryResult<BaseItemDto>>> GetWholphinSeries(CancellationToken cancellationToken)
+        => GetWholphinItemsAsync(false, cancellationToken);
+
+    private async Task<ActionResult<QueryResult<BaseItemDto>>> GetWholphinItemsAsync(
+        bool movies,
+        CancellationToken cancellationToken)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(userIdValue, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var user = userManager.GetUserById(userId);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var configuration = Plugin.Instance?.Configuration;
+        var country = configuration?.CountryCode ?? "FR";
+        var cacheHours = configuration?.CacheDurationHours ?? 6;
+        var charts = await libraryService.GetLibraryChartsAsync(
+            country,
+            cacheHours,
+            item => item.IsVisible(user),
+            cancellationToken).ConfigureAwait(false);
+
+        var entries = movies ? charts.Movies : charts.Series;
+        var items = entries
+            .Where(entry => entry.Available && entry.ItemId.HasValue)
+            .Select(entry => libraryManager.GetItemById<BaseItem>(entry.ItemId!.Value, user))
+            .Where(item => item is not null && item.IsVisible(user))
+            .Cast<BaseItem>()
+            .ToArray();
+
+        var dtos = dtoService.GetBaseItemDtos(items, new DtoOptions(), user, skipVisibilityCheck: true);
+        return Ok(new QueryResult<BaseItemDto>(0, dtos.Count, dtos));
     }
 
     /// <summary>

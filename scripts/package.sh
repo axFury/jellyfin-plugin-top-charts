@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PROJECT="Jellyfin.Plugin.TopCharts"
-VERSION="0.4.0"
+VERSION="0.5.0"
 GUID="a2b1d5e8-6f43-4c79-9e2a-1b7c8d4f6035"
 TARGET_ABI="12.0.0.0"
 
@@ -34,7 +34,7 @@ cat > "$PACKAGE_DIR/meta.json" <<META
   "owner": "axFury",
   "category": "General",
   "overview": "Netflix weekly charts matched to your Jellyfin library, with optional Seerr requests.",
-  "description": "Adds authenticated Netflix chart endpoints enriched with library availability and optional requests through a privately configured Seerr instance."
+  "description": "Adds a Netflix Top 10 page for Jellyfin Web, library-aware Watch actions, optional Seerr requests and Wholphin custom home rows."
 }
 META
 
