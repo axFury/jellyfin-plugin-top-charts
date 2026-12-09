@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PROJECT="Jellyfin.Plugin.TopCharts"
-VERSION="0.3.0"
+VERSION="0.4.0"
 GUID="a2b1d5e8-6f43-4c79-9e2a-1b7c8d4f6035"
 TARGET_ABI="12.0.0.0"
 
@@ -33,8 +33,8 @@ cat > "$PACKAGE_DIR/meta.json" <<META
   "autoUpdate": true,
   "owner": "axFury",
   "category": "General",
-  "overview": "Netflix weekly country charts matched to your Jellyfin library.",
-  "description": "Adds authenticated Netflix chart endpoints enriched with the movies and series available in your Jellyfin library."
+  "overview": "Netflix weekly charts matched to your Jellyfin library, with optional Seerr requests.",
+  "description": "Adds authenticated Netflix chart endpoints enriched with library availability and optional requests through a privately configured Seerr instance."
 }
 META
 
