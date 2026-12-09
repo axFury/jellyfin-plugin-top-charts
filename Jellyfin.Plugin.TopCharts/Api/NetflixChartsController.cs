@@ -1,6 +1,7 @@
 using Jellyfin.Plugin.TopCharts.Models;
 using Jellyfin.Plugin.TopCharts.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Jellyfin.Plugin.TopCharts.Api;
