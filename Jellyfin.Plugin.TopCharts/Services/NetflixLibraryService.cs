@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using Jellyfin.Data.Enums;
-using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.TopCharts.Models;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
@@ -21,23 +20,23 @@ public sealed class NetflixLibraryService(ILibraryManager libraryManager, Netfli
     public async Task<NetflixLibraryChartsResponse> GetLibraryChartsAsync(
         string countryCode,
         int cacheDurationHours,
-        User user,
+        Func<BaseItem, bool> isVisible,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(user);
+        ArgumentNullException.ThrowIfNull(isVisible);
         var charts = await chartsService.GetLatestAsync(countryCode, cacheDurationHours, cancellationToken: cancellationToken).ConfigureAwait(false);
 
-        var movies = libraryManager.GetItemList(new InternalItemsQuery(user)
+        var movies = libraryManager.GetItemList(new InternalItemsQuery
         {
             Recursive = true,
             IncludeItemTypes = [BaseItemKind.Movie]
-        }).OfType<Movie>().ToArray();
+        }).OfType<Movie>().Where(isVisible).ToArray();
 
-        var series = libraryManager.GetItemList(new InternalItemsQuery(user)
+        var series = libraryManager.GetItemList(new InternalItemsQuery
         {
             Recursive = true,
             IncludeItemTypes = [BaseItemKind.Series]
-        }).OfType<Series>().ToArray();
+        }).OfType<Series>().Where(isVisible).ToArray();
 
         var movieIndex = BuildIndex(movies);
         var seriesIndex = BuildIndex(series);
