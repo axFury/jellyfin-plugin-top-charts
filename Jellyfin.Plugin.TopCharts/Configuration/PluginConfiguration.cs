@@ -13,12 +13,12 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     public string CountryCode { get; set; } = "FR";
 
     /// <summary>
-    /// Whether weekly chart refresh is enabled.
+    /// Number of hours to keep downloaded charts in memory.
     /// </summary>
-    public bool AutomaticRefreshEnabled { get; set; } = true;
+    public int CacheDurationHours { get; set; } = 6;
 
     /// <summary>
-    /// Optional Seerr base URL. Integration is not active in v0.1.0.
+    /// Optional Seerr base URL. Seerr requests are planned for a later release.
     /// </summary>
     public string SeerrUrl { get; set; } = string.Empty;
 }

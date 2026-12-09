@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Jellyfin Top Charts</title>
+</head>
+<body>
+    <div id="TopChartsConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="TopChartsConfigForm">
+                    <h2>Netflix Top 10</h2>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="CountryCode">Country code</label>
+                        <input id="CountryCode" name="CountryCode" type="text" is="emby-input" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" required />
+                        <div class="fieldDescription">Two-letter ISO country code. Use FR for France.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="CacheDurationHours">Cache duration (hours)</label>
+                        <input id="CacheDurationHours" name="CacheDurationHours" type="number" is="emby-input" min="1" max="72" required />
+                        <div class="fieldDescription">Charts are downloaded on first access and refreshed after this period. You can also force a refresh through the API.</div>
+                    </div>
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </form>
+                <p>Data source: Netflix Tudum public weekly country charts.</p>
+            </div>
+        </div>
+        <script type="text/javascript">
+            const TopChartsConfig = {
+                pluginUniqueId: 'a2b1d5e8-6f43-4c79-9e2a-1b7c8d4f6035'
+            };
+
+            document.querySelector('#TopChartsConfigPage').addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(TopChartsConfig.pluginUniqueId).then(function (config) {
+                    document.querySelector('#CountryCode').value = config.CountryCode || 'FR';
+                    document.querySelector('#CacheDurationHours').value = config.CacheDurationHours || 6;
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+
+            document.querySelector('#TopChartsConfigForm').addEventListener('submit', function (event) {
+                event.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(TopChartsConfig.pluginUniqueId).then(function (config) {
+                    config.CountryCode = document.querySelector('#CountryCode').value.trim().toUpperCase();
+                    config.CacheDurationHours = Number(document.querySelector('#CacheDurationHours').value);
+                    return ApiClient.updatePluginConfiguration(TopChartsConfig.pluginUniqueId, config);
+                }).then(function (result) {
+                    Dashboard.processPluginConfigurationUpdateResult(result);
+                }).catch(function () {
+                    Dashboard.hideLoadingMsg();
+                    Dashboard.alert('Unable to save Jellyfin Top Charts settings.');
+                });
+                return false;
+            });
+        </script>
+    </div>
+</body>
+</html>
