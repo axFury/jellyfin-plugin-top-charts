@@ -18,8 +18,27 @@
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="CacheDurationHours">Cache duration (hours)</label>
                         <input id="CacheDurationHours" name="CacheDurationHours" type="number" is="emby-input" min="1" max="72" required />
-                        <div class="fieldDescription">Charts are downloaded on first access and refreshed after this period. You can also force a refresh through the API.</div>
+                        <div class="fieldDescription">Charts are downloaded on first access and refreshed after this period.</div>
                     </div>
+
+                    <h2>Seerr requests</h2>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="SeerrUrl">Seerr URL</label>
+                        <input id="SeerrUrl" name="SeerrUrl" type="url" is="emby-input" placeholder="https://your-instance.example" />
+                        <div class="fieldDescription">Your private Seerr instance URL. This value is saved only in this Jellyfin server's plugin configuration.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="SeerrApiKey">Seerr API key</label>
+                        <input id="SeerrApiKey" name="SeerrApiKey" type="password" is="emby-input" autocomplete="new-password" placeholder="Leave empty to keep the current key" />
+                        <div class="fieldDescription">The key is never displayed again after saving. Use a Seerr account with permission to submit requests. Do not share or commit this key.</div>
+                    </div>
+                    <div class="checkboxContainer">
+                        <label>
+                            <input id="ClearSeerrApiKey" name="ClearSeerrApiKey" type="checkbox" is="emby-checkbox" />
+                            <span>Clear the saved Seerr API key</span>
+                        </label>
+                    </div>
+
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                             <span>Save</span>
@@ -39,7 +58,13 @@
                 ApiClient.getPluginConfiguration(TopChartsConfig.pluginUniqueId).then(function (config) {
                     document.querySelector('#CountryCode').value = config.CountryCode || 'FR';
                     document.querySelector('#CacheDurationHours').value = config.CacheDurationHours || 6;
+                    document.querySelector('#SeerrUrl').value = config.SeerrUrl || '';
+                    document.querySelector('#SeerrApiKey').value = '';
+                    document.querySelector('#ClearSeerrApiKey').checked = false;
                     Dashboard.hideLoadingMsg();
+                }).catch(function () {
+                    Dashboard.hideLoadingMsg();
+                    Dashboard.alert('Unable to load Jellyfin Top Charts settings.');
                 });
             });
 
@@ -49,8 +74,20 @@
                 ApiClient.getPluginConfiguration(TopChartsConfig.pluginUniqueId).then(function (config) {
                     config.CountryCode = document.querySelector('#CountryCode').value.trim().toUpperCase();
                     config.CacheDurationHours = Number(document.querySelector('#CacheDurationHours').value);
+                    config.SeerrUrl = document.querySelector('#SeerrUrl').value.trim();
+
+                    const enteredKey = document.querySelector('#SeerrApiKey').value;
+                    const clearKey = document.querySelector('#ClearSeerrApiKey').checked;
+                    if (clearKey) {
+                        config.SeerrApiKey = '';
+                    } else if (enteredKey.length > 0) {
+                        config.SeerrApiKey = enteredKey;
+                    }
+
                     return ApiClient.updatePluginConfiguration(TopChartsConfig.pluginUniqueId, config);
                 }).then(function (result) {
+                    document.querySelector('#SeerrApiKey').value = '';
+                    document.querySelector('#ClearSeerrApiKey').checked = false;
                     Dashboard.processPluginConfigurationUpdateResult(result);
                 }).catch(function () {
                     Dashboard.hideLoadingMsg();

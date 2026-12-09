@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.TopCharts.Api;
 
 /// <summary>
-/// Authenticated endpoints for retrieving Netflix country charts and library matches.
+/// Authenticated endpoints for retrieving Netflix country charts, library matches and Seerr requests.
 /// </summary>
 [ApiController]
 [Authorize]
@@ -17,6 +17,7 @@ namespace Jellyfin.Plugin.TopCharts.Api;
 public sealed class NetflixChartsController(
     NetflixChartsService chartsService,
     NetflixLibraryService libraryService,
+    SeerrClient seerrClient,
     IUserManager userManager) : ControllerBase
 {
     /// <summary>
@@ -80,5 +81,58 @@ public sealed class NetflixChartsController(
             item => item.IsVisible(user),
             cancellationToken).ConfigureAwait(false);
         return Ok(response);
+    }
+
+    /// <summary>
+    /// Requests a chart title through the locally configured Seerr instance.
+    /// </summary>
+    [HttpPost("Seerr/Request")]
+    [ProducesResponseType(typeof(SeerrRequestResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<SeerrRequestResult>> RequestWithSeerr(
+        [FromBody] SeerrRequestInput input,
+        CancellationToken cancellationToken)
+    {
+        var configuration = Plugin.Instance?.Configuration;
+        if (configuration is null
+            || string.IsNullOrWhiteSpace(configuration.SeerrUrl)
+            || string.IsNullOrWhiteSpace(configuration.SeerrApiKey))
+        {
+            return BadRequest(new SeerrRequestResult("not_configured", Message: "Seerr must be configured by the Jellyfin administrator."));
+        }
+
+        try
+        {
+            var result = await seerrClient.RequestAsync(
+                configuration.SeerrUrl,
+                configuration.SeerrApiKey,
+                input,
+                cancellationToken).ConfigureAwait(false);
+
+            return result.Status switch
+            {
+                "invalid_input" => BadRequest(result),
+                "not_found" => NotFound(result),
+                "ambiguous" => Conflict(result),
+                "authentication_failed" or "permission_denied" => StatusCode(StatusCodes.Status502BadGateway, result),
+                "invalid_response" => StatusCode(StatusCodes.Status502BadGateway, result),
+                _ => Ok(result)
+            };
+        }
+        catch (ArgumentException)
+        {
+            return BadRequest(new SeerrRequestResult("invalid_configuration", Message: "The Seerr URL configured by the administrator is invalid."));
+        }
+        catch (HttpRequestException)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway,
+                new SeerrRequestResult("seerr_unreachable", Message: "Unable to contact the configured Seerr service."));
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway,
+                new SeerrRequestResult("invalid_response", Message: "Seerr returned an unreadable response."));
+        }
     }
 }

@@ -2,49 +2,69 @@
 
 **Netflix charts, inside Jellyfin.**
 
-A community-developed Jellyfin plugin that brings official country-based streaming charts into Jellyfin, starting with the weekly Netflix Top 10.
+Jellyfin plugin bringing official weekly streaming charts into your media library, starting with Netflix Top 10 by country.
 
-> This project is not affiliated with, endorsed by, or sponsored by Netflix or Jellyfin.
+- Current first target: France (`FR`)
+- License: GNU GPL-3.0-only
+- Current status: v0.4.0 development
 
-## Status
+## Included
 
-**Early development — v0.3.0**
-
-Included:
-- Jellyfin plugin identity and persistent configuration.
-- Netflix Tudum weekly country TSV client and in-memory cache.
-- Authenticated API endpoints for the raw chart and forced refresh.
+- Netflix Tudum weekly country chart data.
+- Authenticated API endpoints for chart data and forced refresh.
 - Matching of Netflix titles against movies and series visible to the authenticated Jellyfin user.
-- Separate movie and TV chart collections.
-- Jellyfin item IDs, production years, and primary-image URLs for matched titles.
-- Accent-insensitive and punctuation-insensitive title matching.
+- Separate movie and TV chart collections with Jellyfin item IDs, years and primary-image URLs.
+- Optional Seerr integration to request titles not present in the Jellyfin library.
+- Exact title and optional year matching before a request is submitted.
+- Duplicate protection for titles already available, pending, processing, partially available or already requested in Seerr.
 
-API:
+## Seerr configuration and privacy
+
+Seerr integration is disabled until the server administrator configures it in the Jellyfin plugin settings.
+
+- Enter the Seerr base URL and API key in the plugin configuration page.
+- The API key is sent to Seerr only in the `X-Api-Key` HTTP header.
+- The URL and key are stored in the local Jellyfin plugin configuration, not in this repository.
+- The key field is write-only in the settings page: it is not populated when settings are loaded. Leave it empty to retain the saved key, or select the clear option to remove it.
+- Never put a real instance URL or API key in source code, documentation, screenshots, issue reports or commits.
+- Use an API key belonging to a Seerr account with permission to submit requests.
+
+The plugin does not include or publish any server-specific Seerr address or credential. The Seerr URL and key are administrator-provided settings.
+
+## API
+
+All endpoints require an authenticated Jellyfin session or API key.
+
 - `GET /TopCharts/Netflix` — raw chart data.
-- `POST /TopCharts/Netflix/Refresh` — force a fresh download.
-- `GET /TopCharts/Netflix/Library` — movie and TV charts enriched with library availability.
-- `GET /TopCharts/Netflix/Library?countryCode=FR` — optional country override.
+- `POST /TopCharts/Netflix/Refresh` — force a fresh chart download.
+- `GET /TopCharts/Netflix/Library` — chart enriched with library availability for the current user.
+- `POST /TopCharts/Seerr/Request` — submit a missing title to the configured Seerr instance.
 
-The library endpoint queries items visible to the authenticated Jellyfin user. Items absent from the library remain in the chart response with `available: false`.
+Request body:
 
-Not implemented yet:
-- Native Jellyfin home screen rows. This release exposes enriched chart data through an API; client-side rendering is still required.
-- Seerr request integration.
-- Native Wholphin / Android TV integration.
+```json
+{
+  "title": "Example title",
+  "mediaType": "movie",
+  "year": 2025
+}
+```
+
+Use `tv` for series. The year is optional but recommended to disambiguate remakes or similarly named titles. For TV requests, all seasons are requested. Existing Seerr availability and active requests are checked before creating a request.
 
 ## Requirements
 
 - Jellyfin Server 12.4.x
 - .NET 10 SDK to build
-- Internet access from the Jellyfin server to `www.netflix.com`
+- Seerr API access for request integration
 
-## Netflix data source
+## Data source
 
 The plugin reads Netflix's public dataset:
 
 `https://www.netflix.com/tudum/top10/data/all-weeks-countries.tsv`
 
-The dataset provides weekly ranks and title names, not country-level viewing hours or views. The default country is France (`FR`).
+The dataset provides weekly ranks and title names, not country-level viewing hours or views.
 
 ## Build
 
@@ -56,24 +76,13 @@ dotnet build Jellyfin.Plugin.TopCharts/Jellyfin.Plugin.TopCharts.csproj --config
 
 ## Roadmap
 
-### v0.1.0 — Foundation
-- [x] GPL-3.0 project scaffold
-- [x] Netflix weekly country TSV parser
-
-### v0.2.0 — Jellyfin integration
-- [x] Dependency injection, cache, authenticated chart API and dashboard configuration.
-
-### v0.3.0 — Library discovery
-- [x] Match chart titles against movies and series visible to the current user.
-- [x] Split movies and TV into separate API collections.
-- [x] Return Jellyfin item IDs, years and primary-image URLs.
-- [ ] Native home screen rows (requires client-side UI support).
-
 ### v0.4.0 — Seerr
-- [ ] Configure Seerr URL and API credentials securely.
-- [ ] Check whether a title is already available.
-- [ ] Add request actions for missing titles.
-- [ ] Avoid duplicate requests.
+- [x] Configure Seerr URL and API key in Jellyfin settings.
+- [x] Search Seerr for exact title and media type.
+- [x] Match by optional production year.
+- [x] Check existing availability and requests before submitting.
+- [x] Submit movie or all-season TV requests.
+- [ ] Runtime validation against an isolated Seerr and Jellyfin instance.
 
 ### v0.5.0 — Client support
 - [ ] Validate Jellyfin Web behavior.
@@ -82,4 +91,6 @@ dotnet build Jellyfin.Plugin.TopCharts/Jellyfin.Plugin.TopCharts.csproj --config
 
 ## License
 
-GPL-3.0-only. See [LICENSE](../LICENSE).
+GNU General Public License v3.0 only. See [LICENSE](../LICENSE).
+
+This project is not affiliated with Netflix, Tudum, Jellyfin or Seerr.
