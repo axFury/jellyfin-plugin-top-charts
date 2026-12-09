@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Jellyfin.Data.Enums;
+using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.TopCharts.Models;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
@@ -24,11 +25,7 @@ public sealed class NetflixLibraryService(ILibraryManager libraryManager, Netfli
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
-
-        var charts = await chartsService.GetLatestAsync(
-            countryCode,
-            cacheDurationHours,
-            cancellationToken: cancellationToken).ConfigureAwait(false);
+        var charts = await chartsService.GetLatestAsync(countryCode, cacheDurationHours, cancellationToken: cancellationToken).ConfigureAwait(false);
 
         var movies = libraryManager.GetItemList(new InternalItemsQuery(user)
         {
