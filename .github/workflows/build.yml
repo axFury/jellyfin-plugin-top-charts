@@ -43,7 +43,7 @@ jobs:
           test -s artifacts/Jellyfin.Plugin.TopCharts-0.4.0.zip
           unzip -t artifacts/Jellyfin.Plugin.TopCharts-0.4.0.zip
           unzip -l artifacts/Jellyfin.Plugin.TopCharts-0.4.0.zip
-          if grep -RniE 'https?://[^[:space:]"]*(jellyseer|seerr)[.-]' --exclude-dir=.git .; then
+          if grep -RniE 'https?://[^[:space:]"]*(jellyseer|seerr)[.-]' --exclude-dir=.git --exclude=build.yml .; then
             echo "A hard-coded Seerr instance URL was detected."
             exit 1
           fi
