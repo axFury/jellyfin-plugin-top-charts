@@ -15,5 +15,6 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
     {
         serviceCollection.AddHttpClient<NetflixChartsClient>();
         serviceCollection.AddSingleton<NetflixChartsService>();
+        serviceCollection.AddSingleton<NetflixLibraryService>();
     }
 }

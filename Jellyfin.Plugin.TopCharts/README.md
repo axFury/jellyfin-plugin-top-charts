@@ -8,27 +8,29 @@ A community-developed Jellyfin plugin that brings official country-based streami
 
 ## Status
 
-**Early development — v0.2.0**
+**Early development — v0.3.0**
 
 Included:
 - Jellyfin plugin identity and persistent configuration.
-- Dashboard configuration page for country and cache duration.
-- Netflix Tudum weekly country TSV client.
-- Dependency-injected chart client and in-memory cache.
-- Authenticated API endpoints:
-  - `GET /TopCharts/Netflix` — latest chart for the configured country.
-  - `GET /TopCharts/Netflix?countryCode=FR` — optional country override.
-  - `POST /TopCharts/Netflix/Refresh` — force a fresh download.
-- Configurable cache duration (1–72 hours).
+- Netflix Tudum weekly country TSV client and in-memory cache.
+- Authenticated API endpoints for the raw chart and forced refresh.
+- Matching of Netflix titles against movies and series visible to the authenticated Jellyfin user.
+- Separate movie and TV chart collections.
+- Jellyfin item IDs, production years, and primary-image URLs for matched titles.
+- Accent-insensitive and punctuation-insensitive title matching.
+
+API:
+- `GET /TopCharts/Netflix` — raw chart data.
+- `POST /TopCharts/Netflix/Refresh` — force a fresh download.
+- `GET /TopCharts/Netflix/Library` — movie and TV charts enriched with library availability.
+- `GET /TopCharts/Netflix/Library?countryCode=FR` — optional country override.
+
+The library endpoint queries items visible to the authenticated Jellyfin user. Items absent from the library remain in the chart response with `available: false`.
 
 Not implemented yet:
-- Matching Netflix titles against the Jellyfin library.
-- Artwork and metadata enrichment.
-- Netflix-style home rows and numbered posters.
+- Native Jellyfin home screen rows. This release exposes enriched chart data through an API; client-side rendering is still required.
 - Seerr request integration.
 - Native Wholphin / Android TV integration.
-
-This remains an early-development build. Validate it on a test Jellyfin instance before installing it on a production server.
 
 ## Requirements
 
@@ -42,17 +44,7 @@ The plugin reads Netflix's public dataset:
 
 `https://www.netflix.com/tudum/top10/data/all-weeks-countries.tsv`
 
-The country dataset provides weekly ranks and title names. It does not provide country-level viewing hours or views. The default country is France (`FR`). The API returns the latest available week in the dataset.
-
-## API usage
-
-All endpoints require an authenticated Jellyfin session/API key.
-
-- `GET /TopCharts/Netflix`
-- `GET /TopCharts/Netflix?countryCode=FR`
-- `POST /TopCharts/Netflix/Refresh`
-
-The API response contains the country code, week, Netflix category, rank, title, season title, and cumulative weeks in the Top 10.
+The dataset provides weekly ranks and title names, not country-level viewing hours or views. The default country is France (`FR`).
 
 ## Build
 
@@ -69,27 +61,24 @@ dotnet build Jellyfin.Plugin.TopCharts/Jellyfin.Plugin.TopCharts.csproj --config
 - [x] Netflix weekly country TSV parser
 
 ### v0.2.0 — Jellyfin integration
-- [x] Register the charts client through Jellyfin dependency injection
-- [x] Add an in-memory cache with configurable expiration
-- [x] Add authenticated API endpoints
-- [x] Add dashboard configuration page
+- [x] Dependency injection, cache, authenticated chart API and dashboard configuration.
 
 ### v0.3.0 — Library discovery
-- [ ] Match Netflix titles against Jellyfin items
-- [ ] Resolve posters and metadata
-- [ ] Add Films and Series home sections
-- [ ] Add Netflix-style ranks 1–10
+- [x] Match chart titles against movies and series visible to the current user.
+- [x] Split movies and TV into separate API collections.
+- [x] Return Jellyfin item IDs, years and primary-image URLs.
+- [ ] Native home screen rows (requires client-side UI support).
 
 ### v0.4.0 — Seerr
-- [ ] Configure Seerr URL and API credentials securely
-- [ ] Check whether a title is already available
-- [ ] Add request actions for missing titles
-- [ ] Avoid duplicate requests
+- [ ] Configure Seerr URL and API credentials securely.
+- [ ] Check whether a title is already available.
+- [ ] Add request actions for missing titles.
+- [ ] Avoid duplicate requests.
 
 ### v0.5.0 — Client support
-- [ ] Validate Jellyfin Web behavior
-- [ ] Investigate native Wholphin integration
-- [ ] Publish a plugin repository manifest and signed release artifacts
+- [ ] Validate Jellyfin Web behavior.
+- [ ] Investigate native Wholphin integration.
+- [ ] Publish a plugin repository manifest and release artifacts.
 
 ## License
 
