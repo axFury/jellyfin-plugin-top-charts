@@ -1,0 +1,19 @@
+# .NET build outputs
+**/bin/
+**/obj/
+
+# Generated packages
+artifacts/
+
+# IDE
+.idea/
+.vscode/
+*.user
+*.suo
+
+# macOS
+.DS_Store
+
+# Temporary files
+*.log
+*.tmp
