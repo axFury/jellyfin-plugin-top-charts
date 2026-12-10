@@ -16,6 +16,7 @@ public sealed class NetflixChartsPageController : ControllerBase
     /// Serves the embedded Netflix Top 10 page.
     /// </summary>
     [HttpGet("Netflix")]
+    [AllowAnonymous]
     [Produces("text/html")]
     public ActionResult GetNetflixPage()
     {
