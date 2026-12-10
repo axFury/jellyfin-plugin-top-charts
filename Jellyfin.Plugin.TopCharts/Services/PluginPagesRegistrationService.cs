@@ -6,23 +6,23 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.TopCharts.Services;
 
 /// <summary>
-/// Optionally registers the user-facing Top Charts page with the Plugin Pages companion plugin.
-/// No compile-time dependency on Plugin Pages is required.
+/// Registers the Top Charts homepage script with JavaScript Injector and the optional page with Plugin Pages.
+/// Both integrations are discovered at runtime to avoid compile-time dependencies.
 /// </summary>
 public sealed class PluginPagesRegistrationService(ILogger<PluginPagesRegistrationService> logger) : IHostedService
 {
     private const string PageId = "jellyfin-top-charts-netflix";
-    private bool _registered;
+    private const string ScriptId = "a2b1d5e8-6f43-4c79-9e2a-1b7c8d4f6035-homepage";
+    private bool _registeredPage;
 
     /// <inheritdoc />
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        RegisterHomepageScript();
+
         try
         {
-            var pluginPagesAssembly = AssemblyLoadContext.All
-                .SelectMany(context => context.Assemblies)
-                .FirstOrDefault(assembly => assembly.GetName().Name == "Jellyfin.Plugin.PluginPages");
-
+            var pluginPagesAssembly = FindPluginAssembly("Jellyfin.Plugin.PluginPages");
             if (pluginPagesAssembly is null)
             {
                 logger.LogInformation("Plugin Pages is not installed. The Netflix Top 10 page remains available at /TopCharts/Pages/Netflix.");
@@ -30,10 +30,7 @@ public sealed class PluginPagesRegistrationService(ILogger<PluginPagesRegistrati
             }
 
             var pluginInterface = pluginPagesAssembly.GetType("Jellyfin.Plugin.PluginPages.PluginInterface");
-            var jsonAssembly = AssemblyLoadContext.All
-                .SelectMany(context => context.Assemblies)
-                .FirstOrDefault(assembly => assembly.GetType("Newtonsoft.Json.Linq.JObject") is not null);
-            var jObjectType = jsonAssembly?.GetType("Newtonsoft.Json.Linq.JObject");
+            var jObjectType = FindJObjectType();
             var parseMethod = jObjectType?.GetMethod("Parse", BindingFlags.Public | BindingFlags.Static, [typeof(string)]);
             var registerMethod = pluginInterface?.GetMethod("RegisterPage", BindingFlags.Public | BindingFlags.Static);
 
@@ -54,7 +51,7 @@ public sealed class PluginPagesRegistrationService(ILogger<PluginPagesRegistrati
 
             var page = parseMethod.Invoke(null, [payload]);
             registerMethod.Invoke(null, [page]);
-            _registered = true;
+            _registeredPage = true;
             logger.LogInformation("Registered the Netflix Top 10 page in the Jellyfin Web menu.");
         }
         catch (Exception exception)
@@ -65,19 +62,82 @@ public sealed class PluginPagesRegistrationService(ILogger<PluginPagesRegistrati
         return Task.CompletedTask;
     }
 
+    private void RegisterHomepageScript()
+    {
+        try
+        {
+            var injectorAssembly = FindPluginAssembly("Jellyfin.Plugin.JavaScriptInjector");
+            if (injectorAssembly is null)
+            {
+                logger.LogInformation("JavaScript Injector is not installed. Netflix Top 10 homepage integration was not registered.");
+                return;
+            }
+
+            var pluginInterface = injectorAssembly.GetType("Jellyfin.Plugin.JavaScriptInjector.PluginInterface");
+            var jObjectType = FindJObjectType();
+            var parseMethod = jObjectType?.GetMethod("Parse", BindingFlags.Public | BindingFlags.Static, [typeof(string)]);
+            var registerMethod = pluginInterface?.GetMethod("RegisterScript", BindingFlags.Public | BindingFlags.Static);
+
+            if (parseMethod is null || registerMethod is null)
+            {
+                logger.LogWarning("JavaScript Injector was found, but its registration API is not compatible.");
+                return;
+            }
+
+            var version = typeof(Plugin).Assembly.GetName().Version?.ToString(3) ?? "0.6.0";
+            var payload = $$"""
+                {
+                    "id": "{{ScriptId}}",
+                    "name": "Netflix Top 10 — AxFlix homepage",
+                    "src": "/TopCharts/Pages/Home.js",
+                    "module": false,
+                    "enabled": true,
+                    "requiresAuthentication": true,
+                    "pluginId": "{{Plugin.PluginId:D}}",
+                    "pluginName": "Jellyfin Top Charts",
+                    "pluginVersion": "{{version}}"
+                }
+                """;
+
+            var script = parseMethod.Invoke(null, [payload]);
+            var registered = registerMethod.Invoke(null, [script]);
+            if (registered is true)
+            {
+                logger.LogInformation("Registered the Netflix Top 10 homepage integration with JavaScript Injector.");
+            }
+            else
+            {
+                logger.LogWarning("JavaScript Injector did not accept the Netflix Top 10 homepage integration.");
+            }
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Unable to register the Netflix Top 10 homepage integration with JavaScript Injector.");
+        }
+    }
+
+    private static Assembly? FindPluginAssembly(string assemblyName)
+        => AssemblyLoadContext.All
+            .SelectMany(context => context.Assemblies)
+            .FirstOrDefault(assembly => assembly.GetName().Name == assemblyName);
+
+    private static Type? FindJObjectType()
+        => AssemblyLoadContext.All
+            .SelectMany(context => context.Assemblies)
+            .Select(assembly => assembly.GetType("Newtonsoft.Json.Linq.JObject"))
+            .FirstOrDefault(type => type is not null);
+
     /// <inheritdoc />
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        if (!_registered)
+        if (!_registeredPage)
         {
             return Task.CompletedTask;
         }
 
         try
         {
-            var pluginPagesAssembly = AssemblyLoadContext.All
-                .SelectMany(context => context.Assemblies)
-                .FirstOrDefault(assembly => assembly.GetName().Name == "Jellyfin.Plugin.PluginPages");
+            var pluginPagesAssembly = FindPluginAssembly("Jellyfin.Plugin.PluginPages");
             var removeMethod = pluginPagesAssembly?
                 .GetType("Jellyfin.Plugin.PluginPages.PluginInterface")?
                 .GetMethod("RemovePage", BindingFlags.Public | BindingFlags.Static);

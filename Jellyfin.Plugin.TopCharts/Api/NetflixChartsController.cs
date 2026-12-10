@@ -85,6 +85,8 @@ public sealed class NetflixChartsController(
             country,
             cacheHours,
             item => item.IsVisible(user),
+            configuration?.SeerrUrl,
+            configuration?.SeerrApiKey,
             cancellationToken).ConfigureAwait(false);
         return Ok(response);
     }
@@ -128,6 +130,8 @@ public sealed class NetflixChartsController(
             country,
             cacheHours,
             item => item.IsVisible(user),
+            configuration?.SeerrUrl,
+            configuration?.SeerrApiKey,
             cancellationToken).ConfigureAwait(false);
 
         var entries = movies ? charts.Movies : charts.Series;

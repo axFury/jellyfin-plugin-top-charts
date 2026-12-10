@@ -12,7 +12,7 @@ namespace Jellyfin.Plugin.TopCharts.Services;
 /// <summary>
 /// Matches Netflix weekly chart titles to movies and series visible to a Jellyfin user.
 /// </summary>
-public sealed class NetflixLibraryService(ILibraryManager libraryManager, NetflixChartsService chartsService)
+public sealed class NetflixLibraryService(ILibraryManager libraryManager, NetflixChartsService chartsService, SeerrClient seerrClient)
 {
     /// <summary>
     /// Gets the latest Netflix chart enriched with matching Jellyfin library items.
@@ -21,6 +21,8 @@ public sealed class NetflixLibraryService(ILibraryManager libraryManager, Netfli
         string countryCode,
         int cacheDurationHours,
         Func<BaseItem, bool> isVisible,
+        string? seerrUrl = null,
+        string? seerrApiKey = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(isVisible);
@@ -54,13 +56,24 @@ public sealed class NetflixLibraryService(ILibraryManager libraryManager, Netfli
             }
 
             var match = FindMatch(isMovie ? movieIndex : seriesIndex, chart.Title);
+            var posterUrl = match is null
+                && !string.IsNullOrWhiteSpace(seerrUrl)
+                && !string.IsNullOrWhiteSpace(seerrApiKey)
+                    ? await seerrClient.GetPosterUrlAsync(
+                        seerrUrl,
+                        seerrApiKey,
+                        chart.Title,
+                        isMovie ? "movie" : "tv",
+                        cancellationToken).ConfigureAwait(false)
+                    : null;
+
             var entry = new NetflixLibraryEntry(
                 chart,
                 match is not null,
                 match?.Id,
                 match?.Name,
                 match?.ProductionYear,
-                match is null ? null : $"/Items/{match.Id:D}/Images/Primary?maxWidth=342");
+                match is null ? posterUrl : $"/Items/{match.Id:D}/Images/Primary?maxWidth=342");
 
             (isMovie ? movieEntries : seriesEntries).Add(entry);
         }
