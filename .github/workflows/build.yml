@@ -40,9 +40,9 @@ jobs:
 
       - name: Verify package and privacy
         run: |
-          test -s artifacts/Jellyfin.Plugin.TopCharts-0.5.0.zip
-          unzip -t artifacts/Jellyfin.Plugin.TopCharts-0.5.0.zip
-          unzip -l artifacts/Jellyfin.Plugin.TopCharts-0.5.0.zip
+          test -s artifacts/Jellyfin.Plugin.TopCharts-0.5.1.zip
+          unzip -t artifacts/Jellyfin.Plugin.TopCharts-0.5.1.zip
+          unzip -l artifacts/Jellyfin.Plugin.TopCharts-0.5.1.zip
           if grep -RniIE 'https?://(jellyseer|seerr)\.' --exclude-dir=.git --exclude-dir=bin --exclude-dir=obj --exclude-dir=artifacts --exclude=build.yml .; then
             echo "A hard-coded Seerr instance URL was detected."
             exit 1
@@ -51,10 +51,10 @@ jobs:
       - name: Upload build and package
         uses: actions/upload-artifact@v4
         with:
-          name: Jellyfin-Top-Charts-v0.5.0
+          name: Jellyfin-Top-Charts-v0.5.1
           path: |
             Jellyfin.Plugin.TopCharts/bin/Release/net10.0/
-            artifacts/Jellyfin.Plugin.TopCharts-0.5.0.zip
+            artifacts/Jellyfin.Plugin.TopCharts-0.5.1.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -103,10 +103,10 @@ jobs:
             "owner": "axFury",
             "category": "General",
             "versions": [{
-              "version": "0.5.0",
-              "changelog": "Jellyfin Web page, Watch and Seerr actions, Wholphin custom endpoint rows.",
+              "version": "0.5.1",
+              "changelog": "Fix unauthenticated Jellyfin Web page navigation; keep data APIs authenticated.",
               "targetAbi": "12.0.0.0",
-              "sourceUrl": "https://github.com/axFury/jellyfin-plugin-top-charts/releases/download/${GITHUB_REF_NAME}/Jellyfin.Plugin.TopCharts-0.5.0.zip",
+              "sourceUrl": "https://github.com/axFury/jellyfin-plugin-top-charts/releases/download/${GITHUB_REF_NAME}/Jellyfin.Plugin.TopCharts-0.5.1.zip",
               "checksum": "$CHECKSUM",
               "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
             }]
