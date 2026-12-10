@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -14,6 +15,7 @@ namespace Jellyfin.Plugin.TopCharts.Services;
 public sealed class SeerrClient(HttpClient httpClient)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly ConcurrentDictionary<string, (DateTimeOffset ExpiresAt, string? Url)> PosterCache = new(StringComparer.Ordinal);
 
     /// <summary>
     /// Finds an exact title and creates a request only when Seerr does not already track it.
