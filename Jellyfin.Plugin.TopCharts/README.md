@@ -73,7 +73,7 @@ The plugin does not include or publish any server-specific Seerr address or cred
 
 ## API
 
-All endpoints require an authenticated Jellyfin session or API key.
+All data and action API endpoints require an authenticated Jellyfin session or API key. The page HTML shell is the sole unauthenticated route.
 
 - `GET /TopCharts/Netflix` — raw chart data.
 - `POST /TopCharts/Netflix/Refresh` — force a fresh chart download.
