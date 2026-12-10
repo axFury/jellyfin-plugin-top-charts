@@ -18,6 +18,80 @@ public sealed class SeerrClient(HttpClient httpClient)
     private static readonly ConcurrentDictionary<string, (DateTimeOffset ExpiresAt, string? Url)> PosterCache = new(StringComparer.Ordinal);
 
     /// <summary>
+    /// Looks up a matching poster through the configured Seerr instance without exposing its API key to the client.
+    /// </summary>
+    public async Task<string?> GetPosterUrlAsync(
+        string baseUrl,
+        string apiKey,
+        string title,
+        string mediaType,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(baseUrl)
+            || string.IsNullOrWhiteSpace(apiKey)
+            || string.IsNullOrWhiteSpace(title)
+            || mediaType is not ("movie" or "tv"))
+        {
+            return null;
+        }
+
+        var cacheKey = $"{baseUrl.TrimEnd('/')}|{mediaType}|{Normalize(title)}";
+        if (PosterCache.TryGetValue(cacheKey, out var cached) && cached.ExpiresAt > DateTimeOffset.UtcNow)
+        {
+            return cached.Url;
+        }
+
+        try
+        {
+            var apiBase = BuildApiBase(baseUrl);
+            using var request = CreateRequest(HttpMethod.Get,
+                new Uri(apiBase, $"search?query={Uri.EscapeDataString(title)}"), apiKey);
+            using var response = await httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+            if (!document.RootElement.TryGetProperty("results", out var results) || results.ValueKind != JsonValueKind.Array)
+            {
+                return null;
+            }
+
+            var normalizedTitle = Normalize(title);
+            var match = results.EnumerateArray()
+                .Where(item => string.Equals(ReadString(item, "mediaType"), mediaType, StringComparison.OrdinalIgnoreCase))
+                .FirstOrDefault(item => Normalize(ReadString(item, mediaType == "movie" ? "title" : "name")) == normalizedTitle);
+
+            var posterPath = match.ValueKind == JsonValueKind.Object ? ReadString(match, "posterPath") : null;
+            string? posterUrl = null;
+            if (!string.IsNullOrWhiteSpace(posterPath)
+                && posterPath.StartsWith("/", StringComparison.Ordinal)
+                && !posterPath.StartsWith("//", StringComparison.Ordinal)
+                && !posterPath.Any(char.IsControl))
+            {
+                posterUrl = "https://image.tmdb.org/t/p/w342" + posterPath;
+            }
+
+            PosterCache[cacheKey] = (DateTimeOffset.UtcNow.AddHours(6), posterUrl);
+            return posterUrl;
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Finds an exact title and creates a request only when Seerr does not already track it.
     /// </summary>
     public async Task<SeerrRequestResult> RequestAsync(
