@@ -40,9 +40,9 @@ jobs:
 
       - name: Verify package and privacy
         run: |
-          test -s artifacts/Jellyfin.Plugin.TopCharts-0.5.1.zip
-          unzip -t artifacts/Jellyfin.Plugin.TopCharts-0.5.1.zip
-          unzip -l artifacts/Jellyfin.Plugin.TopCharts-0.5.1.zip
+          test -s artifacts/Jellyfin.Plugin.TopCharts-0.6.0.zip
+          unzip -t artifacts/Jellyfin.Plugin.TopCharts-0.6.0.zip
+          unzip -l artifacts/Jellyfin.Plugin.TopCharts-0.6.0.zip
           if grep -RniIE 'https?://(jellyseer|seerr)\.' --exclude-dir=.git --exclude-dir=bin --exclude-dir=obj --exclude-dir=artifacts --exclude=build.yml .; then
             echo "A hard-coded Seerr instance URL was detected."
             exit 1
@@ -51,10 +51,10 @@ jobs:
       - name: Upload build and package
         uses: actions/upload-artifact@v4
         with:
-          name: Jellyfin-Top-Charts-v0.5.1
+          name: Jellyfin-Top-Charts-v0.6.0
           path: |
             Jellyfin.Plugin.TopCharts/bin/Release/net10.0/
-            artifacts/Jellyfin.Plugin.TopCharts-0.5.1.zip
+            artifacts/Jellyfin.Plugin.TopCharts-0.6.0.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -98,15 +98,15 @@ jobs:
           {
             "guid": "a2b1d5e8-6f43-4c79-9e2a-1b7c8d4f6035",
             "name": "Jellyfin Top Charts",
-            "description": "Netflix weekly charts, Jellyfin library matching, Web client page and optional Seerr requests.",
-            "overview": "Browse Netflix Top 10 inside Jellyfin.",
+            "description": "Netflix Top 10 homepage integration, Jellyfin library matching and optional Seerr requests.",
+            "overview": "Browse Netflix Top 10 on the Jellyfin Web homepage.",
             "owner": "axFury",
             "category": "General",
             "versions": [{
-              "version": "0.5.1",
-              "changelog": "Fix unauthenticated Jellyfin Web page navigation; keep data APIs authenticated.",
+              "version": "0.6.0",
+              "changelog": "Add a Netflix Top 10 homepage with Watch and Seerr request actions.",
               "targetAbi": "12.0.0.0",
-              "sourceUrl": "https://github.com/axFury/jellyfin-plugin-top-charts/releases/download/${GITHUB_REF_NAME}/Jellyfin.Plugin.TopCharts-0.5.1.zip",
+              "sourceUrl": "https://github.com/axFury/jellyfin-plugin-top-charts/releases/download/${GITHUB_REF_NAME}/Jellyfin.Plugin.TopCharts-0.6.0.zip",
               "checksum": "$CHECKSUM",
               "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
             }]
