@@ -22,5 +22,7 @@
     <EmbeddedResource Include="Configuration/configPage.html" />
     <None Remove="Pages/netflix.html" />
     <EmbeddedResource Include="Pages/netflix.html" />
+    <None Remove="Pages/home.js" />
+    <EmbeddedResource Include="Pages/home.js" />
   </ItemGroup>
 </Project>
