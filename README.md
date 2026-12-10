@@ -4,7 +4,7 @@
 
 A Jellyfin 12 plugin for Netflix weekly country charts, library-aware playback links and optional Seerr requests.
 
-- Current version in development: `0.5.0`
+- Current version in development: `0.5.1`
 - First chart country: France (`FR`)
 - License: GPL-3.0-only
 

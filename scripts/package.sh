@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PROJECT="Jellyfin.Plugin.TopCharts"
-VERSION="0.5.0"
+VERSION="0.5.1"
 GUID="a2b1d5e8-6f43-4c79-9e2a-1b7c8d4f6035"
 TARGET_ABI="12.0.0.0"
 

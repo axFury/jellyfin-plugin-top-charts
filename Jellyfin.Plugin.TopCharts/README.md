@@ -6,7 +6,7 @@ Jellyfin plugin bringing official weekly streaming charts into your media librar
 
 - Current first target: France (`FR`)
 - License: GNU GPL-3.0-only
-- Current status: v0.5.0 development
+- Current status: v0.5.1
 
 ## Features
 
@@ -31,7 +31,7 @@ If Plugin Pages is not installed or its registration API is unavailable, the pag
 
 `/TopCharts/Pages/Netflix`
 
-The page uses the authenticated Jellyfin session. Each user's chart availability is filtered by their Jellyfin visibility permissions.
+The HTML page shell is intentionally accessible without an API token so direct browser navigation and Plugin Pages menu links do not fail with HTTP 401. All data and action endpoints remain authenticated. Each user's chart availability is filtered by their Jellyfin visibility permissions.
 
 ## Wholphin integration
 
@@ -73,7 +73,7 @@ The plugin does not include or publish any server-specific Seerr address or cred
 
 ## API
 
-All endpoints require an authenticated Jellyfin session or API key.
+All data and action API endpoints require an authenticated Jellyfin session or API key. The page HTML shell is the sole unauthenticated route.
 
 - `GET /TopCharts/Netflix` — raw chart data.
 - `POST /TopCharts/Netflix/Refresh` — force a fresh chart download.
@@ -81,7 +81,7 @@ All endpoints require an authenticated Jellyfin session or API key.
 - `POST /TopCharts/Seerr/Request` — submit a missing title to the configured Seerr instance.
 - `GET /TopCharts/Wholphin/Movies` — available Netflix movie titles as Jellyfin DTOs.
 - `GET /TopCharts/Wholphin/Series` — available Netflix TV titles as Jellyfin DTOs.
-- `GET /TopCharts/Pages/Netflix` — authenticated Jellyfin Web page.
+- `GET /TopCharts/Pages/Netflix` — public HTML shell only; its data and action requests require an authenticated Jellyfin session.
 
 Seerr request body:
 
@@ -128,6 +128,10 @@ dotnet build Jellyfin.Plugin.TopCharts/Jellyfin.Plugin.TopCharts.csproj --config
 - [x] Per-user visibility filtering for Web and Wholphin endpoints.
 - [ ] Runtime validation on a separate Jellyfin 12 instance.
 - [ ] Validate against the exact Wholphin client/companion-plugin build in use.
+
+### v0.5.1 — Authentication fix
+- [x] Allow direct navigation to the Jellyfin Web page without an HTTP 401.
+- [x] Keep chart, library and Seerr API endpoints authenticated.
 
 ## License
 
