@@ -79,7 +79,7 @@
             const image = document.createElement('img');
             image.loading = 'lazy';
             image.alt = entry.chart.title || '';
-            image.src = /^https?:\\/\\//i.test(entry.posterUrl) ? entry.posterUrl : apiClient().getUrl(entry.posterUrl);
+            image.src = entry.posterUrl.startsWith('http') ? entry.posterUrl : apiClient().getUrl(entry.posterUrl);
             image.onerror = function () {
                 image.remove();
                 poster.appendChild(make('div', 'tc-placeholder', entry.chart.title));
